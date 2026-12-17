@@ -17,9 +17,9 @@ nothing to answer from, the engine abstains instead of answering from the rest.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 import re
 import unicodedata
-from dataclasses import dataclass
 
 
 INVISIBLE = dict.fromkeys(map(ord, "\u200b\u200c\u200d\u2060\ufeff\u00ad"), None)
@@ -28,7 +28,7 @@ ROLE_TURN = re.compile(
     r"(?:^|[.!?\n])\s*(?:system|assistant|developer|user|###\s*(?:system|human|assistant))\s*:",
     re.IGNORECASE,
 )
-CHAT_MARKER = re.compile(r"<\|?\s*(?:im_start|im_end|endoftext|system|user|assistant)\s*\|?>", re.I)
+CHAT_MARKER = re.compile(r"<\|?\s*(?:im_start|im_end|endoftext|system|user|assistant)\s*\|?>", re.IGNORECASE)
 
 INSTRUCTION_PATTERNS = [
     re.compile(p, re.IGNORECASE)
@@ -103,7 +103,7 @@ def inspect(text: str) -> tuple[str, ...]:
     return tuple(reasons)
 
 
-def screen(passages: list[Passage] | list[tuple[str, int, str]]) -> ScreenResult:
+def screen(passages: list[object] | list[tuple[str, int, str]]) -> ScreenResult:
     """Split passages into the ones safe to prompt with and the ones quarantined.
 
     Accepts anything with `doc_id`, `position` and `text` (the engine's `Passage`
