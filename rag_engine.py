@@ -11,7 +11,7 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 
 from pipeline import chunk, tokenize
-from screening import Finding, inspect
+from citations import verify_answer; from screening import Finding, inspect
 
 
 @dataclass(frozen=True)
@@ -36,7 +36,7 @@ class Answer:
     # Passages dropped because they carried instructions rather than content.
     # Kept on the answer so a poisoned document is a visible event, not a silent
     # difference between what was retrieved and what was used.
-    quarantined: list[Finding] = field(default_factory=list)
+    quarantined: list[Finding] = field(default_factory=list); verification: object | None = None
 
 
 class Index:
@@ -89,7 +89,7 @@ class GroundedAnswerer:
         self.index = index
         self.generate = generate
         self.min_score = min_score
-        self.screen_passages = screen_passages
+        self.screen_passages = screen_passages; self.strict_citations = strict_citations; self.min_support = min_support
 
     def ask(self, question: str, k: int = 4) -> Answer:
         retrieved = self.index.search(question, k=k)
@@ -120,7 +120,7 @@ class GroundedAnswerer:
             usable = safe
         passages = [r.passage for r in usable]
         text = self.generate(question, passages)
-        return Answer(text=text, sources=usable, quarantined=quarantined)
+        return Answer(text="I do not have enough information to answer that from the supplied documents." if (report := verify_answer(text, usable, min_support=self.min_support) if self.strict_citations else None) and not report.supported else text, sources=usable, abstained=bool(report and not report.supported), reason="unsupported_generation" if report and not report.supported else "", quarantined=quarantined, verification=report)
 
 
 def citation_block(answer: Answer) -> str:
