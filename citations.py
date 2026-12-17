@@ -101,7 +101,7 @@ def split_claims(text):
 
 
 def verify_answer(text, sources, min_support=0.5, require_citations=True):
-    source_by_id = {source.doc_id: source for source in sources}
+    source_by_id = {(getattr(source, "doc_id", None) or source.passage.doc_id): source for source in sources}
     checks = []
     for claim in split_claims(text):
         citations = tuple(match.strip() for match in CITATION.findall(claim))
@@ -125,13 +125,13 @@ def verify_answer(text, sources, min_support=0.5, require_citations=True):
         number_agreement = not claim_numbers
         negation_agreement = False
         for source in candidates:
-            source_terms = _terms(source.text)
+            source_terms = _terms((getattr(source, "text", None) or source.passage.text))
             if claim_terms:
                 score = len(claim_terms & source_terms) / len(claim_terms)
                 best_score = max(best_score, score)
-            if claim_numbers and claim_numbers <= _numbers(source.text):
+            if claim_numbers and claim_numbers <= _numbers((getattr(source, "text", None) or source.passage.text)):
                 number_agreement = True
-            if _has_negation(clean_claim) == _has_negation(source.text):
+            if _has_negation(clean_claim) == _has_negation((getattr(source, "text", None) or source.passage.text)):
                 negation_agreement = True
         if candidates and best_score < min_support:
             reasons.append("low lexical support")
