@@ -15,8 +15,8 @@ treating a pass as proof.
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
+import re
 
 STOPWORDS = {
     "the", "and", "for", "with", "from", "that", "this", "are", "was", "were",
