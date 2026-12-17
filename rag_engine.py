@@ -85,7 +85,7 @@ class GroundedAnswerer:
     """
 
     def __init__(self, index: Index, generate: Callable[[str, Sequence[Passage]], str],
-                 min_score: float = 0.35, screen_passages: bool = True) -> None:
+                 min_score: float = 0.35, screen_passages: bool = True, strict_citations: bool = False, min_support: float = 0.5) -> None:
         self.index = index
         self.generate = generate
         self.min_score = min_score
